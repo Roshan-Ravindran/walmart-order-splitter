@@ -1,0 +1,4 @@
+bills/
+pdf-splitter/order_state.json
+__pycache__/
+*.pyc
