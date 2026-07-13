@@ -1,11 +1,11 @@
 // Reads the order details straight from the page's own print-receipt text
-// (the same DOM node Walmart uses for its print/PDF stylesheet), sends it to
-// the local Order Splitter app for parsing, and opens the split UI for it.
+// (the same DOM node Walmart uses for its print/PDF stylesheet), hands it
+// off to the bundled split.html page via localStorage, and opens it. No
+// server, no terminal commands - everything runs inside the extension.
+//
 // This deliberately avoids scraping individual price/name elements - those
 // selectors are what broke every time Walmart restyled the page - since the
 // print-receipt block has stayed stable across those redesigns.
-
-const SERVER_URL = "http://127.0.0.1:5000";
 
 const splitBtn = document.getElementById("split-btn");
 const statusEl = document.getElementById("status");
@@ -45,7 +45,7 @@ splitBtn.addEventListener("click", async () => {
 
         // The print block sometimes omits an explicit "Total" line when
         // Total equals Subtotal exactly; the live summary element always
-        // has it, so pull it from there too and let the server reconcile.
+        // has it, so pull it from there too and let split.js reconcile.
         let total = null;
         const totalEl = document.querySelector(".bill-order-total-payment");
         if (totalEl) {
@@ -68,21 +68,11 @@ splitBtn.addEventListener("click", async () => {
       text += `\nTotal\n$${result.total}`;
     }
 
-    statusEl.textContent = "Sending to Order Splitter...";
-    const res = await fetch(`${SERVER_URL}/api/parse-text`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ text }),
-    });
-    const data = await res.json();
-    if (!res.ok) throw new Error(data.error || "Failed to parse this order.");
-
-    await chrome.tabs.create({
-      url: `${SERVER_URL}/?order=${encodeURIComponent(data.order_id)}`,
-    });
+    localStorage.setItem("pendingOrder", JSON.stringify({ text, ts: Date.now() }));
+    await chrome.tabs.create({ url: chrome.runtime.getURL("split.html") });
     statusEl.textContent = "Opened in Order Splitter.";
   } catch (err) {
-    statusEl.textContent = `${err.message} (Is the Order Splitter app running at ${SERVER_URL}?)`;
+    statusEl.textContent = `Something went wrong: ${err.message}`;
   } finally {
     splitBtn.disabled = false;
   }

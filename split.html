@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Order Splitter</title>
+<link rel="stylesheet" href="split.css">
+</head>
+<body>
+<header class="topbar">
+  <h1>Order Splitter</h1>
+  <span id="file-name" class="muted">No order loaded</span>
+</header>
+
+<div class="friends-bar">
+  <label for="friends-input">Friends</label>
+  <input type="text" id="friends-input" value="Danush, Roshan" placeholder="Comma-separated names">
+  <button class="btn btn-ghost" id="update-friends-btn">Update</button>
+</div>
+
+<main class="layout">
+  <section class="pane text-pane">
+    <div class="pane-header">
+      <h2>Page Text</h2>
+      <span class="muted">for manual double-checking against the parsed items</span>
+    </div>
+    <div class="text-viewport">
+      <pre id="raw-text-box" class="raw-text-box" hidden></pre>
+      <div id="text-placeholder" class="placeholder">
+        Go to a Walmart order details page and click "Split this order" in
+        the extension.
+      </div>
+    </div>
+  </section>
+
+  <section class="pane split-pane">
+    <div id="order-meta" class="order-meta" hidden></div>
+
+    <div id="empty-state" class="placeholder">
+      Waiting for an order from the extension.
+    </div>
+
+    <div id="items-list" class="items-list"></div>
+    <div id="charges-card" class="charges-card" hidden></div>
+
+    <div id="totals-row" class="totals-row" hidden></div>
+
+    <div class="actions" id="actions-row" hidden>
+      <button class="btn btn-primary" id="copy-btn">Copy Summary to Clipboard</button>
+      <button class="btn btn-ghost" id="clear-btn">Clear Saved Selections</button>
+      <span id="status-msg" class="muted status-msg"></span>
+    </div>
+
+    <div id="summary-section" class="summary-section" hidden>
+      <h3>Summary</h3>
+      <pre id="summary-box"></pre>
+    </div>
+  </section>
+</main>
+
+<script src="parser.js"></script>
+<script src="split.js"></script>
+</body>
+</html>
